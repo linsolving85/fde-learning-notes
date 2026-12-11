@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FDE 學習筆記手札｜簡易版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobileNavToggle" class="btn btn-secondary mobile-only" aria-label="開啟課程導覽列">
+          ☰ 課程導覽
+        </button>
+        <div class="brand-group">
+          <h1 id="brandHomeBtn" class="brand-home-link" title="點擊返回首頁">🌿 FDE 學習筆記手札</h1>
+          <span class="badge">簡易版 · LocalStorage 自動儲存</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="搜尋課程名稱、講師、標籤或筆記內容..." />
+        </div>
+        <button id="exportJsonBtn" class="btn btn-secondary" title="匯出整份前端網頁筆記備份 (.json)">💾 匯出整份備份</button>
+        <label class="btn btn-secondary" for="importJsonInput" title="還原整份前端網頁筆記備份 (.json)">
+          📂 還原整份備份
+        </label>
+        <input type="file" id="importJsonInput" accept=".json" hidden />
+        <button id="newNoteBtn" class="btn btn-primary">＋ 新增筆記</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+  <main class="container" id="mainContainer">
+    <aside class="sidebar" id="sidebar" aria-label="左側導覽列">
+      <div class="sidebar-header">
+        <div class="sidebar-title-wrap">
+          <h3>左側導覽列</h3>
+          <button id="closeSidebarMobileBtn" class="icon-btn mobile-only" aria-label="關閉導覽列">✕</button>
+        </div>
+        <div class="sidebar-controls">
+          <button id="expandAllBtn" class="text-btn">全部展開</button>
+          <button id="collapseAllBtn" class="text-btn">全部折疊</button>
+          <button id="resetSidebarWidthBtn" class="text-btn desktop-only" title="重設導覽列寬度">重設寬度</button>
+        </div>
+      </div>
+      <p class="sidebar-hint desktop-only">拖曳右側邊界可自由調整導覽列寬度</p>
+      <ul id="categoryTree" class="category-tree"></ul>
+      <div id="sidebarResizer" class="sidebar-resizer desktop-only" title="左右拖曳調整導覽列寬度"></div>
+    </aside>
+
+    <section class="content-area">
+      <div class="editorial-banner">
+        <div>
+          <span class="eyebrow">AI健康科技與智慧製造應用班 · FDE101</span>
+          <h2>系統化紀錄每一堂實戰技術與架構脈絡</h2>
+        </div>
+        <div class="banner-actions">
+          <span id="noteCount" class="note-count-pill">共 0 則筆記</span>
+          <button id="backHomeBtn" class="btn btn-home-banner hidden" title="返回首頁引導畫面">🏠 返回首頁</button>
+          <button id="showAllUnitsBtn" class="btn btn-outline" title="展開顯示所有課程單元卡片">顯示全部單元</button>
+          <button id="toggleAllCardsBtn" class="btn btn-outline">折疊 / 展開卡片</button>
+        </div>
+      </div>
+      <div id="notesList" class="notes-list"></div>
+    </section>
+  </main>
+
+  <!-- 類 Word 風格彈出編輯視窗 (Modal) -->
+  <div id="noteModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">新增學習筆記</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="noteTitleInput">筆記標題</label>
+            <input type="text" id="noteTitleInput" placeholder="例如：[12/21] FDE101｜Docker & DevOps（王子恩）" />
+          </div>
+          <div class="form-group flex-1">
+            <label for="noteCategorySelect">分類資料夾（自動抓取左側導覽列課程科目）</label>
+            <select id="noteCategorySelect" class="modal-select"></select>
+            <input type="text" id="noteCategoryInput" class="hidden" style="margin-top:6px;" placeholder="輸入自訂分類資料夾名稱..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="noteTagsInput">標籤（以逗號分隔）</label>
+          <input type="text" id="noteTagsInput" placeholder="例如：FDE101, Docker, 王子恩" />
+        </div>
+        <div class="form-group">
+          <div class="editor-label-row">
+            <label>筆記內容（支援 Markdown、直接 Ctrl+V 貼上截圖轉 Base64、快速插入程式碼區塊）</label>
+            <button type="button" id="insertCodeBtn" class="btn btn-sm">插入程式碼區塊</button>
+          </div>
+          <textarea id="noteEditor"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelModalBtn" class="btn btn-secondary">取消</button>
+        <button id="saveNoteBtn" class="btn btn-primary">儲存筆記</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth/mammoth.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
